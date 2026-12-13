@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import DestinationCard from '../components/DestinationCard.jsx'
+import EmptyState from '../components/EmptyState.jsx'
 import EditTripModal from '../components/modals/EditTripModal.jsx'
 import DeleteTripModal from '../components/modals/DeleteTripModal.jsx'
+import AddDestinationModal from '../components/modals/AddDestinationModal.jsx'
 import {
   CalendarIcon,
   MapPinIcon,
-  SuitcaseIcon,
+  PlusIcon,
 } from '../components/icons.jsx'
 import { getTrip } from '../services/tripApi.js'
 
@@ -37,6 +40,7 @@ function TripDetails() {
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isAddDestinationOpen, setIsAddDestinationOpen] = useState(false)
 
   const loadTrip = useCallback(async () => {
     try {
@@ -89,6 +93,10 @@ function TripDetails() {
     navigate('/trips')
   }
 
+  function handleDestinationAdded(updatedTrip) {
+    setTrip(updatedTrip)
+  }
+
   if (isLoading) {
     return (
       <main className="page">
@@ -131,6 +139,7 @@ function TripDetails() {
     .filter(Boolean)
     .join(' – ')
   const destinationCount = trip.destinations?.length ?? 0
+  const destinations = trip.destinations ?? []
 
   return (
     <main className="page">
@@ -187,15 +196,45 @@ function TripDetails() {
             {destinationCount === 1 ? 'destination' : 'destinations'}
           </span>
         </p>
+      </section>
 
-        <p className="trip-details__meta">
-          <SuitcaseIcon />
-          <span>
-            {destinationCount === 0
-              ? 'No destinations planned yet'
-              : 'Destinations will be managed in a later step'}
-          </span>
-        </p>
+      <section
+        className="destinations-section"
+        aria-labelledby="destinations-heading"
+      >
+        <div className="destinations-header">
+          <h2 id="destinations-heading" className="section-title">
+            Destinations
+          </h2>
+          <button
+            type="button"
+            className="btn btn--primary"
+            aria-label="Add a destination"
+            onClick={() => setIsAddDestinationOpen(true)}
+          >
+            <span className="btn__icon" aria-hidden="true">
+              <PlusIcon />
+            </span>
+            Add Destination
+          </button>
+        </div>
+
+        {destinations.length > 0 ? (
+          <div className="destinations-list">
+            {destinations.map((destination) => (
+              <DestinationCard
+                key={destination._id ?? destination.id}
+                destination={destination}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="No destinations yet"
+            description="You haven't added any destinations to this trip yet. Add your first destination to start building the itinerary."
+            icon={<MapPinIcon />}
+          />
+        )}
       </section>
 
       <EditTripModal
@@ -212,6 +251,13 @@ function TripDetails() {
         onDeleted={handleTripDeleted}
         onDeleteStart={() => setIsDeleting(true)}
         onDeleteEnd={() => setIsDeleting(false)}
+      />
+
+      <AddDestinationModal
+        open={isAddDestinationOpen}
+        trip={trip}
+        onClose={() => setIsAddDestinationOpen(false)}
+        onAdded={handleDestinationAdded}
       />
     </main>
   )
