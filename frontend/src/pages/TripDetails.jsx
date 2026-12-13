@@ -6,6 +6,7 @@ import EditTripModal from '../components/modals/EditTripModal.jsx'
 import DeleteTripModal from '../components/modals/DeleteTripModal.jsx'
 import AddDestinationModal from '../components/modals/AddDestinationModal.jsx'
 import EditDestinationModal from '../components/modals/EditDestinationModal.jsx'
+import DeleteDestinationModal from '../components/modals/DeleteDestinationModal.jsx'
 import {
   CalendarIcon,
   MapPinIcon,
@@ -43,6 +44,8 @@ function TripDetails() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [isAddDestinationOpen, setIsAddDestinationOpen] = useState(false)
   const [editingDestination, setEditingDestination] = useState(null)
+  const [deletingDestination, setDeletingDestination] = useState(null)
+  const [deletingDestinationId, setDeletingDestinationId] = useState(null)
 
   const loadTrip = useCallback(async () => {
     try {
@@ -101,6 +104,11 @@ function TripDetails() {
 
   function handleDestinationUpdated(updatedTrip) {
     setTrip(updatedTrip)
+  }
+
+  function handleDestinationDeleted(updatedTrip) {
+    setTrip(updatedTrip)
+    setDeletingDestinationId(null)
   }
 
   if (isLoading) {
@@ -232,6 +240,11 @@ function TripDetails() {
                 key={destination._id ?? destination.id}
                 destination={destination}
                 onEdit={setEditingDestination}
+                onDelete={setDeletingDestination}
+                isDeleting={
+                  (destination._id ?? destination.id) ===
+                  deletingDestinationId
+                }
               />
             ))}
           </div>
@@ -273,6 +286,16 @@ function TripDetails() {
         destination={editingDestination}
         onClose={() => setEditingDestination(null)}
         onUpdated={handleDestinationUpdated}
+      />
+
+      <DeleteDestinationModal
+        open={deletingDestination !== null}
+        tripId={trip._id ?? trip.id}
+        destination={deletingDestination}
+        onClose={() => setDeletingDestination(null)}
+        onDeleted={handleDestinationDeleted}
+        onDeleteStart={setDeletingDestinationId}
+        onDeleteEnd={() => setDeletingDestinationId(null)}
       />
     </main>
   )
