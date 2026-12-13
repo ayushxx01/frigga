@@ -20,11 +20,12 @@ Manage destinations and their associated activities within a trip.
 
 ### Video Walkthrough
 
-The video demonstrates the application's core workflows, including trip, destination, and activity management, along with validation and error handling.
+The video demonstrates the application's core workflows,
+including trip, destination, and activity management,
+along with validation and error handling.
 
-[Watch the application walkthrough](docs/walkthrough/walkthrough.mp4)
-
-The application can be run locally using the setup instructions provided below.
+- [Watch the walkthrough on Loom](https://www.loom.com/share/47e74ad8b4ed4ebeb2a0f4c319944ce8)
+- [Download the walkthrough video (MP4)](docs/walkthrough/walkthrough.mp4?raw=true)
 
 ## Features
 
