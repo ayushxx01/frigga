@@ -397,7 +397,7 @@ The following four development activities involved Code0 assistance:
 
 Code0 was used to support development and debugging. Its generated code and suggestions were reviewed and tested before being accepted into the application.
 
-Additional details about the development process and AI-assisted activities are available in [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md).
+Additional details about the development process and AI-assisted activities are available in [DEVELOPMENT_NOTES.md](docs/DEVELOPMENT_NOTES.md).
 
 ## Known Limitations
 
