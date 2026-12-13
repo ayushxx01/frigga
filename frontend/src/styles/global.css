@@ -291,6 +291,27 @@ a {
   opacity: 0.55;
 }
 
+.btn--danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.btn--danger:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn--sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+}
+
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -447,6 +468,18 @@ a {
 .trip-card__link:hover {
   color: var(--color-accent-hover);
   text-decoration: underline;
+}
+
+.trip-card__link[aria-disabled='true'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.trip-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 /* ------------------------------------------------------------------
@@ -654,6 +687,96 @@ a {
   color: #b91c1c;
   font-size: 0.8125rem;
   font-weight: 500;
+}
+
+.modal--confirm {
+  max-width: 440px;
+}
+
+.confirm-text {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  margin-bottom: 1rem;
+}
+
+.confirm-text strong {
+  color: var(--color-text);
+}
+
+.modal .form-alert {
+  margin-bottom: 1rem;
+}
+
+/* ------------------------------------------------------------------
+   Trip details
+------------------------------------------------------------------- */
+.back-link {
+  display: inline-block;
+  color: var(--color-accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.back-link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.trip-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.trip-details__description {
+  color: var(--color-text);
+  font-size: 1rem;
+  white-space: pre-line;
+}
+
+.trip-details__description--empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.trip-details__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.trip-details__meta svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.trip-details__dates {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.trip-details__dates svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.trip-details__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 /* ------------------------------------------------------------------
