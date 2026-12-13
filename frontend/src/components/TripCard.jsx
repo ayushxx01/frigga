@@ -19,7 +19,7 @@ function formatDate(value) {
   }).format(date)
 }
 
-function TripCard({ trip }) {
+function TripCard({ trip, onEdit, onDelete, isDeleting = false }) {
   const id = trip._id ?? trip.id
   const { title, startDate, endDate, description } = trip
   const destinationCount =
@@ -49,13 +49,54 @@ function TripCard({ trip }) {
           {destinationCount}{' '}
           {destinationCount === 1 ? 'destination' : 'destinations'}
         </span>
-        <Link
-          className="trip-card__link"
-          to={`/trips/${id}`}
-          aria-label={`View trip ${title}`}
-        >
-          View trip
-        </Link>
+
+        {onEdit || onDelete ? (
+          <div className="trip-card__actions">
+            <Link
+              className="trip-card__link"
+              to={`/trips/${id}`}
+              aria-label={`View trip ${title}`}
+              aria-disabled={isDeleting || undefined}
+              onClick={(event) => {
+                if (isDeleting) {
+                  event.preventDefault()
+                }
+              }}
+            >
+              View
+            </Link>
+            {onEdit && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                aria-label={`Edit trip ${title}`}
+                onClick={() => onEdit(trip)}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Deleting…' : 'Edit'}
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                aria-label={`Delete trip ${title}`}
+                onClick={() => onDelete(trip)}
+                disabled={isDeleting}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        ) : (
+          <Link
+            className="trip-card__link"
+            to={`/trips/${id}`}
+            aria-label={`View trip ${title}`}
+          >
+            View trip
+          </Link>
+        )}
       </div>
     </article>
   )
