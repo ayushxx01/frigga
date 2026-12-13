@@ -5,6 +5,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import EditTripModal from '../components/modals/EditTripModal.jsx'
 import DeleteTripModal from '../components/modals/DeleteTripModal.jsx'
 import AddDestinationModal from '../components/modals/AddDestinationModal.jsx'
+import EditDestinationModal from '../components/modals/EditDestinationModal.jsx'
 import {
   CalendarIcon,
   MapPinIcon,
@@ -41,6 +42,7 @@ function TripDetails() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isAddDestinationOpen, setIsAddDestinationOpen] = useState(false)
+  const [editingDestination, setEditingDestination] = useState(null)
 
   const loadTrip = useCallback(async () => {
     try {
@@ -94,6 +96,10 @@ function TripDetails() {
   }
 
   function handleDestinationAdded(updatedTrip) {
+    setTrip(updatedTrip)
+  }
+
+  function handleDestinationUpdated(updatedTrip) {
     setTrip(updatedTrip)
   }
 
@@ -225,6 +231,7 @@ function TripDetails() {
               <DestinationCard
                 key={destination._id ?? destination.id}
                 destination={destination}
+                onEdit={setEditingDestination}
               />
             ))}
           </div>
@@ -258,6 +265,14 @@ function TripDetails() {
         trip={trip}
         onClose={() => setIsAddDestinationOpen(false)}
         onAdded={handleDestinationAdded}
+      />
+
+      <EditDestinationModal
+        open={editingDestination !== null}
+        trip={trip}
+        destination={editingDestination}
+        onClose={() => setEditingDestination(null)}
+        onUpdated={handleDestinationUpdated}
       />
     </main>
   )
