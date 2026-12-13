@@ -7,6 +7,10 @@ import DeleteTripModal from '../components/modals/DeleteTripModal.jsx'
 import AddDestinationModal from '../components/modals/AddDestinationModal.jsx'
 import EditDestinationModal from '../components/modals/EditDestinationModal.jsx'
 import DeleteDestinationModal from '../components/modals/DeleteDestinationModal.jsx'
+import AddActivityModal from '../components/modals/AddActivityModal.jsx'
+import EditActivityModal from '../components/modals/EditActivityModal.jsx'
+import DeleteActivityModal from '../components/modals/DeleteActivityModal.jsx'
+
 import {
   CalendarIcon,
   MapPinIcon,
@@ -46,6 +50,11 @@ function TripDetails() {
   const [editingDestination, setEditingDestination] = useState(null)
   const [deletingDestination, setDeletingDestination] = useState(null)
   const [deletingDestinationId, setDeletingDestinationId] = useState(null)
+  const [addingActivityToDestination, setAddingActivityToDestination] = useState(null)
+  const [editingActivity, setEditingActivity] = useState(null)
+  const [deletingActivity, setDeletingActivity] = useState(null)
+  const [deletingActivityId, setDeletingActivityId] = useState(null)
+
 
   const loadTrip = useCallback(async () => {
     try {
@@ -110,6 +119,20 @@ function TripDetails() {
     setTrip(updatedTrip)
     setDeletingDestinationId(null)
   }
+
+  function handleActivityAdded(updatedTrip) {
+    setTrip(updatedTrip)
+  }
+
+  function handleActivityUpdated(updatedTrip) {
+    setTrip(updatedTrip)
+  }
+
+  function handleActivityDeleted(updatedTrip) {
+    setTrip(updatedTrip)
+    setDeletingActivityId(null)
+  }
+
 
   if (isLoading) {
     return (
@@ -236,16 +259,25 @@ function TripDetails() {
         {destinations.length > 0 ? (
           <div className="destinations-list">
             {destinations.map((destination) => (
-              <DestinationCard
-                key={destination._id ?? destination.id}
-                destination={destination}
-                onEdit={setEditingDestination}
-                onDelete={setDeletingDestination}
-                isDeleting={
-                  (destination._id ?? destination.id) ===
-                  deletingDestinationId
-                }
-              />
+              
+        <DestinationCard
+          key={destination._id ?? destination.id}
+          destination={destination}
+          onEdit={setEditingDestination}
+          onDelete={setDeletingDestination}
+          isDeleting={
+           deletingDestinationId === (destination._id ?? destination.id)
+         }
+           onAddActivity={setAddingActivityToDestination}
+           onEditActivity={(destination, activity) =>
+           setEditingActivity({ destination, activity })
+      }
+        onDeleteActivity={(destination, activity) =>
+     setDeletingActivity({ destination, activity })
+    }
+  deletingActivityId={deletingActivityId}
+      />
+
             ))}
           </div>
         ) : (
@@ -297,6 +329,39 @@ function TripDetails() {
         onDeleteStart={setDeletingDestinationId}
         onDeleteEnd={() => setDeletingDestinationId(null)}
       />
+
+               
+{/* Add Activity */}
+<AddActivityModal
+  open={addingActivityToDestination !== null}
+  trip={trip}
+  destination={addingActivityToDestination}
+  onClose={() => setAddingActivityToDestination(null)}
+  onAdded={handleActivityAdded}
+/>
+
+{/* Edit Activity */}
+<EditActivityModal
+  open={editingActivity !== null}
+  trip={trip}
+  destination={editingActivity?.destination}
+  activity={editingActivity?.activity}
+  onClose={() => setEditingActivity(null)}
+  onUpdated={handleActivityUpdated}
+/>
+
+{/* Delete Activity */}
+<DeleteActivityModal
+  open={deletingActivity !== null}
+  tripId={trip?._id ?? trip?.id}
+  destination={deletingActivity?.destination}
+  activity={deletingActivity?.activity}
+  onClose={() => setDeletingActivity(null)}
+  onDeleted={handleActivityDeleted}
+  onDeleteStart={setDeletingActivityId}
+  onDeleteEnd={() => setDeletingActivityId(null)}
+/>
+
     </main>
   )
 }

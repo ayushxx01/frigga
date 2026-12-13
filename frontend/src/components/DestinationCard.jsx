@@ -1,15 +1,10 @@
+
 import { CalendarIcon, MapPinIcon } from './icons.jsx'
 
 function formatDate(value) {
-  if (!value) {
-    return null
-  }
+  if (!value) return ''
 
-  const date = value instanceof Date ? value : new Date(value)
-
-  if (Number.isNaN(date.getTime())) {
-    return String(value)
-  }
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`)
 
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
@@ -18,11 +13,28 @@ function formatDate(value) {
   }).format(date)
 }
 
-function DestinationCard({ destination, onEdit, onDelete, isDeleting = false }) {
-  const { name, country, arrivalDate, departureDate } = destination
-  const dateRange = [formatDate(arrivalDate), formatDate(departureDate)]
-    .filter(Boolean)
-    .join(' – ')
+function DestinationCard({
+  destination,
+  onEdit,
+  onDelete,
+  isDeleting = false,
+  onAddActivity,
+  onEditActivity,
+  onDeleteActivity,
+  deletingActivityId = null,
+}) {
+  const {
+    name,
+    country,
+    arrivalDate,
+    departureDate,
+    activities = [],
+  } = destination
+
+  const dateRange =
+    arrivalDate && departureDate
+      ? `${formatDate(arrivalDate)} – ${formatDate(departureDate)}`
+      : ''
 
   return (
     <article className="destination-card">
@@ -44,32 +56,92 @@ function DestinationCard({ destination, onEdit, onDelete, isDeleting = false }) 
         )}
       </div>
 
-      {(onEdit || onDelete) && (
-        <div className="destination-card__actions">
-          {onEdit && (
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              aria-label={`Edit destination ${name}`}
-              onClick={() => onEdit(destination)}
-              disabled={isDeleting}
-            >
-              Edit
-            </button>
-          )}
-          {onDelete && (
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              aria-label={`Delete destination ${name}`}
-              onClick={() => onDelete(destination)}
-              disabled={isDeleting}
-            >
-              {isDeleting ? 'Deleting…' : 'Delete'}
-            </button>
-          )}
+      <div className="destination-card__actions">
+        <button
+          type="button"
+          className="destination-card__action"
+          onClick={() => onEdit(destination)}
+          disabled={isDeleting}
+        >
+          Edit
+        </button>
+
+        <button
+          type="button"
+          className="destination-card__action destination-card__action--danger"
+          onClick={() => onDelete(destination)}
+          disabled={isDeleting}
+        >
+          {isDeleting ? 'Deleting…' : 'Delete'}
+        </button>
+      </div>
+
+      <section className="destination-card__activities">
+        <div className="destination-card__activities-header">
+          <h4>Activities</h4>
+
+          <button
+            type="button"
+            className="destination-card__action destination-card__action--primary"
+            onClick={() => onAddActivity(destination)}
+            disabled={isDeleting}
+          >
+            + Add activity
+          </button>
         </div>
-      )}
+
+        {activities.length === 0 ? (
+          <p className="destination-card__empty-activities">
+            No activities added yet.
+          </p>
+        ) : (
+          <div className="destination-card__activity-list">
+            {activities.map((activity) => {
+              const activityId = activity._id ?? activity.id
+              const isActivityDeleting = deletingActivityId === activityId
+
+              return (
+                <div
+                  className="destination-card__activity"
+                  key={activityId}
+                >
+                  <div className="destination-card__activity-main">
+                    <h5>{activity.title}</h5>
+
+                    {activity.description && (
+                      <p>{activity.description}</p>
+                    )}
+
+                    {activity.date && (
+                      <span>{formatDate(activity.date)}</span>
+                    )}
+                  </div>
+
+                  <div className="destination-card__activity-actions">
+                    <button
+                      type="button"
+                      className="destination-card__action"
+                      onClick={() => onEditActivity(destination, activity)}
+                      disabled={isActivityDeleting || isDeleting}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className="destination-card__action destination-card__action--danger"
+                      onClick={() => onDeleteActivity(destination, activity)}
+                      disabled={isActivityDeleting || isDeleting}
+                    >
+                      {isActivityDeleting ? 'Deleting…' : 'Delete'}
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
     </article>
   )
 }

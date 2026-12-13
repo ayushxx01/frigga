@@ -187,3 +187,63 @@ export function deleteDestination(tripId, destinationId) {
     isTripObject,
   )
 }
+
+
+/**
+ * Add an activity to a destination.
+ * Resolves to the full updated parent trip object.
+ */
+export function addActivity(tripId, destinationId, activityData) {
+  return requestTrips(
+    `/trips/${encodeURIComponent(tripId)}/destinations/${encodeURIComponent(destinationId)}/activities`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(activityData),
+    },
+    isTripObject,
+  )
+}
+
+/**
+ * Update an activity within a destination.
+ * Resolves to the full updated parent trip object.
+ */
+export function updateActivity(
+  tripId,
+  destinationId,
+  activityId,
+  activityData,
+) {
+  return requestTrips(
+    `/trips/${encodeURIComponent(tripId)}/destinations/${encodeURIComponent(destinationId)}/activities/${encodeURIComponent(activityId)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(activityData),
+    },
+    isTripObject,
+  )
+}
+
+/**
+ * Delete an activity from a destination.
+ * Resolves to the full updated parent trip object.
+ */
+export function deleteActivity(tripId, destinationId, activityId) {
+  return requestTrips(
+    `/trips/${encodeURIComponent(tripId)}/destinations/${encodeURIComponent(destinationId)}/activities/${encodeURIComponent(activityId)}`,
+    {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    },
+    isTripObject,
+  )
+}
+
