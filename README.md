@@ -1,160 +1,152 @@
 # TripNest
 
-A simple trip planning application built with the MERN stack. TripNest allows users to create trips, organize multiple destinations within each trip, and maintain a list of activities for every destination.
+**A simple trip planning application built with the MERN stack.**
 
-The goal is to make trip planning straightforward without turning it into a complicated expense-management or travel-booking platform.
+TripNest helps users organize trips by managing trip details, multiple destinations, and activities planned for each destination. It provides a straightforward way to structure an itinerary without adding unnecessary travel-booking or expense-management features.
 
-## 1. Core Features
+## Features
 
 ### Trip Management
-- Create, view, update and delete trips.
-- Add a trip name, start date and end date.
-- Set an estimated overall budget.
-- Add general trip notes.
-- View all created trips.
+- Create, view, update, and delete trips.
+- Add a trip title and optional description.
+- Set trip start and end dates.
+- View all created trips on the dashboard and My Trips page.
 
 ### Destination Management
 - Add multiple destinations to a trip.
-- Set arrival and departure dates for each destination.
-- Add destination-specific notes.
-- Edit or remove destinations.
-- Maintain the order of destinations within a trip.
+- Specify destination name and country.
+- Set arrival and departure dates.
+- Edit and delete destinations.
+- View destinations within their parent trip.
 
 ### Activity Management
-- Add individual activities to a destination.
-- Edit activity details.
-- Delete activities.
-- Add optional notes to activities.
+- Add activities to individual destinations.
+- Specify an activity title, optional description, and date.
+- Edit and delete activities.
+- View activities within their respective destinations.
 
-## 2. Tech Stack
+### Validation and Error Handling
+- Validate required fields and date formats.
+- Ensure destination dates fall within the parent trip.
+- Prevent overlapping destination date ranges.
+- Ensure activity dates fall within the destination stay.
+- Handle invalid IDs and missing resources.
+- Display API validation errors in the frontend.
+
+## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Vite |
+| Frontend | React 19 |
+| Build tool | Vite 8 |
+| Routing | React Router 7 |
 | Styling | CSS |
-| Backend | Node.js, Express.js |
+| Backend | Node.js |
+| API framework | Express 5 |
 | Database | MongoDB |
-| ODM | Mongoose |
-| Request validation | Zod |
-| API communication | Fetch API / Axios |
+| ODM | Mongoose 9 |
+| Request validation | Zod 4 |
+| API communication | Native Fetch API |
 
-## 3. Application Structure
+## Application Architecture
 
-TripNest follows a simple parent-child data structure:
+TripNest uses a REST API architecture with a React frontend and an Express backend.
+
+```text
+TripNest
+│
+├── frontend/
+│   └── src/
+│       ├── components/
+│       │   ├── modals/
+│       │   └── ...
+│       ├── pages/
+│       ├── services/
+│       ├── styles/
+│       ├── App.jsx
+│       └── main.jsx
+│
+└── backend/
+    ├── src/
+    │   ├── config/
+    │   ├── models/
+    │   ├── routes/
+    │   ├── controllers/
+    │   ├── services/
+    │   ├── validators/
+    │   └── middleware/
+    ├── server.js
+    └── package.json
+```
+
+### Backend Request Flow
+
+```text
+Client Request
+      |
+      v
+Express Routes
+      |
+      v
+Validation Middleware
+      |
+      v
+Controllers
+      |
+      v
+Services
+      |
+      v
+Mongoose Models
+      |
+      v
+MongoDB
+```
+
+- **Routes:** Define API endpoints.
+- **Validators:** Validate incoming request data using Zod.
+- **Controllers:** Handle HTTP requests and responses.
+- **Services:** Contain application logic and database operations.
+- **Models:** Define MongoDB document structures using Mongoose.
+- **Middleware:** Handle errors and other request-processing concerns.
+
+## Database Design
+
+TripNest uses a single MongoDB collection for trips. Destinations and activities are stored as embedded subdocuments within their parent trip.
 
 ```text
 Trip
 │
 ├── Trip Details
-│   ├── Name
-│   ├── Start Date
-│   ├── End Date
-│   ├── Estimated Budget
-│   └── General Notes
+│   ├── title
+│   ├── description
+│   ├── startDate
+│   └── endDate
 │
-└── Destinations
+└── Destinations[]
     │
-    ├── Destination 1
-    │   ├── Name
-    │   ├── Arrival Date
-    │   ├── Departure Date
-    │   ├── Notes
-    │   └── Activities
-    │       ├── Activity 1
-    │       └── Activity 2
+    ├── name
+    ├── country
+    ├── arrivalDate
+    ├── departureDate
     │
-    └── Destination 2
-        ├── Name
-        ├── Arrival Date
-        ├── Departure Date
-        ├── Notes
-        └── Activities
-```
-
-A trip is the parent resource. Destinations belong to a trip, and activities belong to a destination.
-
-## 4. Database Design
-
-MongoDB will store each trip as a document. Destinations and activities will be embedded subdocuments rather than separate collections.
-
-### Trip Schema
-
-```js
-{
-  _id: ObjectId,
-  name: String,
-  startDate: Date,
-  endDate: Date,
-  estimatedBudget: Number,
-  notes: String,
-  destinations: [
-    {
-      _id: ObjectId,
-      name: String,
-      arrivalDate: Date,
-      departureDate: Date,
-      notes: String,
-      order: Number,
-      activities: [
-        {
-          _id: ObjectId,
-          title: String,
-          notes: String
-        }
-      ]
-    }
-  ],
-  createdAt: Date,
-  updatedAt: Date
-}
+    └── Activities[]
+        ├── title
+        ├── description
+        └── date
 ```
 
 ### Why Embedded Documents?
 
-- Destinations do not need to exist independently of a trip.
-- Activities belong to a particular destination.
-- Fetching a trip also retrieves its destinations and activities.
-- Related data can be managed through the parent trip.
-- The application does not need additional collections or complex relationships for its current requirements.
+- Destinations belong to a specific trip.
+- Activities belong to a specific destination.
+- Related data can be retrieved with the parent trip.
+- CRUD operations can be performed through the parent trip document.
+- Separate collections are unnecessary for the current application scope.
 
-## 5. Backend Architecture
+## API Documentation
 
-The backend will use Express.js to expose REST APIs.
-
-Proposed folder structure:
-
-```text
-server/
-├── src/
-│   ├── config/
-│   │   └── db.js
-│   ├── models/
-│   │   └── Trip.js
-│   ├── routes/
-│   │   └── tripRoutes.js
-│   ├── controllers/
-│   │   └── tripController.js
-│   ├── validators/
-│   │   └── tripValidators.js
-│   ├── middleware/
-│   │   └── errorMiddleware.js
-│   └── app.js
-├── server.js
-└── package.json
-```
-
-### Responsibilities
-
-- **Models:** Define MongoDB document structures using Mongoose.
-- **Routes:** Define API endpoints.
-- **Controllers:** Handle requests, database operations and responses.
-- **Validators:** Validate incoming request data using Zod.
-- **Middleware:** Handle errors consistently.
-- **Config:** Manage database connection configuration.
-
-## 6. API Design
-
-All endpoints will use the `/api` prefix.
+All API endpoints use the `/api` prefix.
 
 ### Trips
 
@@ -182,101 +174,38 @@ All endpoints will use the `/api` prefix.
 | PATCH | `/api/trips/:tripId/destinations/:destinationId/activities/:activityId` | Update an activity |
 | DELETE | `/api/trips/:tripId/destinations/:destinationId/activities/:activityId` | Delete an activity |
 
-## 7. Validation Strategy
+All 11 endpoints return structured JSON responses.
 
-TripNest uses Zod for request validation and Mongoose for database schema enforcement.
+## Validation Rules
 
-These serve different purposes:
+Zod validates incoming request data, while Mongoose defines the database document structure. Additional business rules are enforced in the backend service layer.
 
-- **Zod:** Checks incoming request data before it reaches the controller.
-- **Mongoose:** Defines the structure and data types of documents stored in MongoDB.
-- **Business logic:** Checks relationships between different pieces of data.
+### Trip Validation
+- Trip title is required.
+- Start and end dates must be valid.
+- Trip end date cannot precede its start date.
 
-The objective is not to unnecessarily restrict what users can enter, but to prevent invalid or inconsistent data.
+### Destination Validation
+- Destination name and country are required.
+- Arrival date cannot be after departure date.
+- Destination dates must fall within the parent trip dates.
+- Destinations cannot have overlapping date ranges.
+- Same-day transitions between destinations are allowed.
 
-### Basic Field Validation
+### Activity Validation
+- Activity title and date are required.
+- Description is optional.
+- Activity date must fall within the destination's arrival and departure dates.
 
-| Field | Validation |
-|---|---|
-| Trip name | Required, non-empty string |
-| Destination name | Required, non-empty string |
-| Activity title | Required, non-empty string |
-| Notes | Optional free text |
-| Estimated budget | Non-negative number |
-| Dates | Valid calendar dates |
+## Error Handling
 
-Destination names are not restricted to predefined locations. Users can enter any valid non-empty name.
-
-Date inputs will use a calendar picker in the frontend. The backend will still validate incoming dates because API requests can bypass frontend controls.
-
-### Relationship Validation
-
-The main validation logic concerns destination dates and ordering.
-
-For example:
-
-| Destination | Arrival | Departure |
-|---|---|---|
-| Kasol | 10 Jan | 12 Jan |
-| Manali | 12 Jan | 14 Jan |
-| Mandi | 14 Jan | 16 Jan |
-
-This is a valid sequence because destinations are chronological and same-day transitions are allowed.
-
-The backend should ensure:
-
-1. A destination's arrival date is not after its departure date.
-2. Destination dates fall within the trip's start and end dates.
-3. Destinations do not overlap.
-4. The destination order matches the chronological sequence.
-5. Updating or removing a destination does not leave the remaining sequence inconsistent.
-
-Dates should be handled as calendar dates consistently, avoiding timezone-related date shifts.
-
-## 8. Frontend Design
-
-The frontend will be built using React and Vite.
-
-### Proposed Screens
-
-**Dashboard**
-- Display all created trips.
-- Show basic trip information.
-- Provide an option to create a new trip.
-- Allow users to open or delete existing trips.
-
-**Create / Edit Trip**
-- Trip name.
-- Start and end date using calendar inputs.
-- Estimated budget.
-- General notes.
-
-**Trip Details**
-- Display trip information.
-- Show destinations in chronological order.
-- Allow users to add, edit and remove destinations.
-- Display destination dates and notes.
-
-**Destination Details**
-- Display destination information.
-- Show its activities.
-- Add, edit and delete individual activities.
-
-### Destination Ordering
-
-Destinations will be displayed according to their `order` field.
-
-Simple up/down controls can be used to change the order. The backend must ensure that the resulting order and destination dates remain consistent.
-
-## 9. Error Handling
-
-The API will use consistent HTTP status codes and response structures.
+The backend uses consistent HTTP status codes and structured JSON responses.
 
 | Status | Meaning |
 |---|---|
 | 200 | Successful request |
 | 201 | Resource created |
-| 400 | Invalid request or inconsistent data |
+| 400 | Invalid request, ID, or business-rule violation |
 | 404 | Resource not found |
 | 500 | Internal server error |
 
@@ -285,126 +214,161 @@ Example error response:
 ```json
 {
   "success": false,
-  "message": "Destination dates cannot overlap."
+  "message": "Activity date must fall within the destination stay"
 }
 ```
 
-Example success response:
-
-```json
-{
-  "success": true,
-  "message": "Trip created successfully",
-  "data": {}
-}
-```
-
-## 10. Getting Started
+## Getting Started
 
 ### Prerequisites
-- Node.js
-- npm
-- MongoDB instance (local or MongoDB Atlas)
+
+- Node.js and npm
+- MongoDB instance (local MongoDB or MongoDB Atlas)
 - Git
 
-### Installation
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone <repository-url>
-cd TripNest
+cd frigga
 ```
 
-Install dependencies:
+### 2. Install Backend Dependencies
 
 ```bash
-cd server
-npm install
-
-cd ../client
+cd backend
 npm install
 ```
 
-### Environment Variables
+### 3. Configure Environment Variables
 
-Create a `.env` file in the server directory:
+Create a `.env` file inside the `backend/` directory:
 
 ```env
-PORT=5000
+PORT=5059
 MONGO_URI=your_mongodb_connection_string
 ```
 
-### Run the Application
+Replace the MongoDB URI with your own connection string.
 
-Start the backend:
+Do not commit `.env` or expose database credentials.
+
+### 4. Install Frontend Dependencies
+
+Open another terminal from the project root:
 
 ```bash
-cd server
+cd frontend
+npm install
+```
+
+### 5. Run the Backend
+
+From the `backend/` directory:
+
+```bash
 npm run dev
 ```
 
-Start the frontend in another terminal:
+The backend starts on port `5059`.
+
+The backend also supports:
 
 ```bash
-cd client
+npm start
+```
+
+### 6. Run the Frontend
+
+From the `frontend/` directory:
+
+```bash
 npm run dev
 ```
 
-The frontend and backend development URLs will be documented here once configured.
+Open the local URL printed by Vite in your browser.
 
-## 11. Testing
+The Vite development server proxies requests beginning with `/api` to `http://localhost:5059`.
 
-Testing will focus on the main user flows and backend validation.
+### 7. Build and Lint the Frontend
 
-Planned test cases:
+```bash
+cd frontend
 
-- Create and retrieve a trip.
-- Update and delete a trip.
-- Add, update and delete destinations.
-- Add, update and delete activities.
-- Reject missing required fields.
-- Reject invalid date values.
-- Reject a destination whose arrival date is after its departure date.
-- Reject overlapping destination dates.
-- Verify that deleting a destination does not affect unrelated destinations.
+npm run build
+npm run lint
+```
 
-## 12. Screenshots and Demo
+## Testing and Verification
 
-Screenshots and a demo link will be added after implementation.
+Testing was performed incrementally during backend development and frontend integration.
 
-- Dashboard: TODO
-- Trip details: TODO
-- Destination management: TODO
-- Activity management: TODO
+### Backend Testing
+- Tested all 11 API endpoints.
+- Verified Trip, Destination, and Activity CRUD operations.
+- Tested missing required fields and invalid request payloads.
+- Tested invalid and nonexistent resource IDs.
+- Checked date constraints and destination overlap rules.
+- Verified database persistence using MongoDB.
+- Checked parent-child relationships and deletion behaviour.
 
-**Live Demo:** TODO
+### Frontend Testing
+- Manually tested trip creation, editing, viewing, and deletion.
+- Tested destination and activity management.
+- Checked date validation and API error handling.
+- Verified that created and updated data persisted after refreshing the application.
+- Ran frontend build and lint checks.
 
-## 13. AI-Assisted Development
+Testing was performed through HTTP requests, database verification, and manual browser testing. The project does not currently include a dedicated automated test suite.
 
-The project will use the Code0 VS Code extension as part of the development workflow.
+## Known Limitations
 
-This section will document actual AI-assisted tasks performed during development.
+- No user authentication or authorization.
+- No multi-user access control.
+- No pagination for trip listings.
+- No automated unit or integration test suite.
+- No travel booking, maps, or expense-management functionality.
 
-| Task | What AI helped with | Independent verification |
+These limitations are outside the current project scope.
+
+## AI-Assisted Development – Code0
+
+The Code0 VS Code extension was used as an AI development assistant throughout the project.
+
+The following activities involved Code0 assistance:
+
+| Development activity | How Code0 helped | Independent verification |
 |---|---|---|
-| TODO | TODO | TODO |
-| TODO | TODO | TODO |
-| TODO | TODO | TODO |
+| Frontend generation | Assisted in generating the initial React frontend, component structure, pages, and UI. | Reviewed the generated implementation, checked feature scope, and ran build and lint checks. |
+| Backend API testing | Assisted in testing endpoints after their implementation and identifying unexpected API behaviour. | Used HTTP requests and checked response status codes, payloads, and database persistence. |
+| Business-rule validation | Assisted in validating Trips, Destinations, and Activities layer by layer, including date constraints and invalid requests. | Reviewed validation logic and tested valid and invalid scenarios against the backend. |
+| Frontend-backend integration | Assisted in connecting frontend functionality to backend APIs in the order Trips, Destinations, and Activities. | Manually tested CRUD workflows, API error handling, and data persistence in the browser. |
 
-The purpose of this section is to explain where AI assistance was useful, what was changed or improved, and what was independently understood and verified.
+Code0 was used to support development and debugging. Its generated code and suggestions were reviewed and tested before being accepted into the application.
 
-## 14. Future Improvements
+## Screenshots and Demonstration
 
-Potential improvements outside the initial MVP:
+Screenshots of the implemented application can be added here.
 
-- Authentication and multiple user accounts.
-- Expense tracking.
-- Map integration.
-- Trip sharing.
+Suggested screenshots:
 
-These features are intentionally excluded from the initial implementation to keep the core application focused.
+- Dashboard
+- My Trips
+- Trip Details with destinations
+- Activities within a destination
+
+**Live Demo:** Not currently deployed.
+
+## Future Improvements
+
+Potential improvements outside the current implementation:
+
+- User authentication and authorization.
+- Multi-user trip management.
+- Pagination and search.
+- Automated backend and frontend tests.
+- Map integration and trip sharing.
 
 ---
 
-**TripNest** — Plan your trips, one destination at a time.
+**TripNest — Plan your trips, one destination at a time.**
