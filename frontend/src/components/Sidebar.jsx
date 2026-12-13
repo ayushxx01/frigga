@@ -1,8 +1,7 @@
 import { NavLink } from 'react-router-dom'
-import { GridIcon, SuitcaseIcon } from './icons.jsx'
+import { SuitcaseIcon } from './icons.jsx'
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: <GridIcon />, end: true },
   { to: '/trips', label: 'My Trips', icon: <SuitcaseIcon /> },
 ]
 

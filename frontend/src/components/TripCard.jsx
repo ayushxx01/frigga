@@ -22,8 +22,16 @@ function formatDate(value) {
 function TripCard({ trip, onEdit, onDelete, isDeleting = false }) {
   const id = trip._id ?? trip.id
   const { title, startDate, endDate, description } = trip
+
   const destinationCount =
     trip.destinationCount ?? trip.destinations?.length ?? 0
+
+  const activityCount = (trip.destinations ?? []).reduce(
+    (total, destination) =>
+      total + (destination.activities?.length ?? 0),
+    0,
+  )
+
   const dateRange = [formatDate(startDate), formatDate(endDate)]
     .filter(Boolean)
     .join(' – ')
@@ -44,11 +52,18 @@ function TripCard({ trip, onEdit, onDelete, isDeleting = false }) {
       )}
 
       <div className="trip-card__footer">
-        <span className="trip-card__destinations">
-          <MapPinIcon />
-          {destinationCount}{' '}
-          {destinationCount === 1 ? 'destination' : 'destinations'}
-        </span>
+        <div className="trip-card__meta">
+          <span className="trip-card__destinations">
+            <MapPinIcon />
+            {destinationCount}{' '}
+            {destinationCount === 1 ? 'destination' : 'destinations'}
+          </span>
+
+          <span className="trip-card__activity-count">
+            {activityCount}{' '}
+            {activityCount === 1 ? 'activity' : 'activities'}
+          </span>
+        </div>
 
         {onEdit || onDelete ? (
           <div className="trip-card__actions">
@@ -65,6 +80,7 @@ function TripCard({ trip, onEdit, onDelete, isDeleting = false }) {
             >
               View
             </Link>
+
             {onEdit && (
               <button
                 type="button"
@@ -76,6 +92,7 @@ function TripCard({ trip, onEdit, onDelete, isDeleting = false }) {
                 {isDeleting ? 'Deleting…' : 'Edit'}
               </button>
             )}
+
             {onDelete && (
               <button
                 type="button"

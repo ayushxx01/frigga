@@ -974,7 +974,17 @@ a {
   flex-shrink: 0;
   flex-wrap: wrap;
 }
+.trip-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
 
+.trip-card__activity-count {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  padding-left: 26px;
+}
 /* ------------------------------------------------------------------
    Responsive
 ------------------------------------------------------------------- */
