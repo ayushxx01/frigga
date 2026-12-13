@@ -134,3 +134,56 @@ export function deleteTrip(tripId) {
     isTripObject,
   )
 }
+
+/**
+ * Add a destination to a trip. The backend returns the full updated
+ * parent trip, so this resolves to that trip object.
+ */
+export function addDestination(tripId, destinationData) {
+  return requestTrips(
+    `/trips/${encodeURIComponent(tripId)}/destinations`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(destinationData),
+    },
+    isTripObject,
+  )
+}
+
+/**
+ * Update a destination on a trip. Resolves to the full updated parent
+ * trip object.
+ */
+export function updateDestination(tripId, destinationId, destinationData) {
+  return requestTrips(
+    `/trips/${encodeURIComponent(tripId)}/destinations/${encodeURIComponent(destinationId)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(destinationData),
+    },
+    isTripObject,
+  )
+}
+
+/**
+ * Delete a destination from a trip. Resolves to the full updated parent
+ * trip object (without the deleted destination).
+ */
+export function deleteDestination(tripId, destinationId) {
+  return requestTrips(
+    `/trips/${encodeURIComponent(tripId)}/destinations/${encodeURIComponent(destinationId)}`,
+    {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    },
+    isTripObject,
+  )
+}
